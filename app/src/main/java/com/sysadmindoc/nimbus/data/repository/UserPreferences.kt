@@ -422,7 +422,15 @@ class UserPreferences @Inject constructor(
         it[Keys.LOCATION_PERMISSION_REQUESTED] = true
     }
 
-    suspend fun completeOnboarding(tempUnit: TempUnit, starterCardSet: StarterCardSet) = store.edit { prefs ->
+    /**
+     * Also marks the installed version's What's New as seen: a brand-new user
+     * has nothing to compare against, so the sheet waits for their first upgrade.
+     */
+    suspend fun completeOnboarding(
+        tempUnit: TempUnit,
+        starterCardSet: StarterCardSet,
+        installedVersionCode: Int = com.sysadmindoc.nimbus.BuildConfig.VERSION_CODE,
+    ) = store.edit { prefs ->
         prefs[Keys.TEMP_UNIT] = tempUnit.name
         prefs[Keys.WIND_UNIT] = preferredWindUnitFor(tempUnit).name
         prefs[Keys.PRESSURE_UNIT] = preferredPressureUnitFor(tempUnit).name
@@ -431,6 +439,7 @@ class UserPreferences @Inject constructor(
         prefs[Keys.CARD_ORDER] = DEFAULT_CARD_ORDER.joinToString(",") { card -> card.name }
         prefs[Keys.DISABLED_CARDS] = disabledCardsForStarterSet(starterCardSet)
         prefs[Keys.ONBOARDING_COMPLETE] = true
+        prefs[Keys.LAST_SEEN_VERSION_CODE] = installedVersionCode.coerceAtLeast(0).toString()
     }
 
     // Notifications
