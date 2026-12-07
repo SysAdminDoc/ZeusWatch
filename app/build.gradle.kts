@@ -21,6 +21,8 @@ if (rootProject.file("app/google-services.json").exists()) {
 android {
     namespace = "com.sysadmindoc.nimbus"
     compileSdk = 37
+    // Compose 1.13 (BOM 2026.12.00) only compiles against Android 37.1 or newer.
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.sysadmindoc.nimbus"
