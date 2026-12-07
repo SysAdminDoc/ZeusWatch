@@ -19,8 +19,8 @@ android {
         applicationId = "com.sysadmindoc.nimbus.wear"
         minSdk = 30
         targetSdk = 35
-        versionCode = 87
-        versionName = "1.30.0"
+        versionCode = 88
+        versionName = "1.31.0"
     }
 
     // Same conditional-signing pattern as :app — absent keystore produces

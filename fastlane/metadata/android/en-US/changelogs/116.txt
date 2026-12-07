@@ -1,0 +1,1 @@
+Météo-France Vigilance warnings for mainland France and Corsica. Crash details now stay on your phone (Settings, Advanced, About) instead of an email dialog, and the ACRA library is gone. With FlatBuffers on, a day's sheet shows rain hours and sunshine. Today's Details lines up at large text sizes, and a fresh install no longer opens What's New right after setup.
