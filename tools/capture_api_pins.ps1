@@ -1,5 +1,6 @@
 <# 
-capture_api_pins.ps1 - generate SPKI SHA-256 pins for ZeusWatch's keyed endpoints.
+capture_api_pins.ps1 - generate SPKI SHA-256 pins for ZeusWatch's pinned endpoints.
+With no arguments it captures every host in ApiCertificatePins.hostPins.
 
 Writes a formatted Kotlin snippet to stdout that can be pasted into
 ApiCertificatePins.hostPins. Captures the full chain (leaf + intermediates)
@@ -17,7 +18,8 @@ param(
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]] $Endpoints = @(
         "api.openweathermap.org:443",
-        "api.pirateweather.net:443"
+        "api.pirateweather.net:443",
+        "geocoding-api.open-meteo.com:443"
     )
 )
 

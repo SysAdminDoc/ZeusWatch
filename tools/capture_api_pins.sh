@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# capture_api_pins.sh — generate SPKI SHA-256 pins for ZeusWatch's keyed endpoints.
+# capture_api_pins.sh — generate SPKI SHA-256 pins for ZeusWatch's pinned endpoints.
 #
 # Writes a formatted Kotlin snippet to stdout that can be pasted into
 # ApiCertificatePins.hostPins. Captures the full chain (leaf + every
@@ -11,12 +11,13 @@
 #   tools/capture_api_pins.sh
 #   tools/capture_api_pins.sh api.openweathermap.org:443 api.pirateweather.net:443
 #
-# When run without args, it captures the default set of keyed hosts.
+# When run without args, it captures every host in ApiCertificatePins.hostPins.
 set -euo pipefail
 
 DEFAULT_HOSTS=(
     "api.openweathermap.org:443"
     "api.pirateweather.net:443"
+    "geocoding-api.open-meteo.com:443"
 )
 
 HOSTS=("${@:-${DEFAULT_HOSTS[@]}}")

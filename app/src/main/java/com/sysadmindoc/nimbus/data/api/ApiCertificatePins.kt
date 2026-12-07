@@ -31,8 +31,9 @@ import okhttp3.CertificatePinner
  *   3. Ship. The [build] function wires pins into [NetworkModule]'s
  *      OkHttp client automatically.
  *
- * **Current status:** OpenWeatherMap and Pirate Weather pins were captured
- * from live TLS chains on 2026-05-17. OpenWeatherMap's forecast and air
+ * **Current status:** OpenWeatherMap pins were captured from live TLS chains
+ * on 2026-05-17 and still matched on 2026-12-07, when Pirate Weather's leaf
+ * and intermediate (M04 to S21) were recaptured. OpenWeatherMap's forecast and air
  * pollution APIs share `api.openweathermap.org`, so one host entry covers
  * both keyed OWM clients.
  */
@@ -42,8 +43,8 @@ object ApiCertificatePins {
      * Hostname → ordered list of `sha256/…` SPKI pins (leaf + intermediate(s)).
      * Populate via `tools/capture_api_pins.sh` before enabling in production.
      *
-     * Captured 2026-05-17 via both capture scripts and verified against the
-     * live chains. Re-run the capture script before every release and update
+     * Last checked against the live chains on 2026-12-07 (release 1.31.0).
+     * Re-run the capture script before every release and update
      * these values if either host rotates leaf or intermediate certificates.
      */
     val hostPins: Map<String, List<String>> = mapOf(
@@ -53,15 +54,15 @@ object ApiCertificatePins {
             "sha256/Douxi77vs4G+Ib/BogbTFymEYq0QSFXwSgVCaZcI09Q=", // Sectigo Public Server Authentication Root R46
         ),
         "api.pirateweather.net" to listOf(
-            "sha256/95LHu8iEMa32s8PFk1JCca+ww8wU+Oay940so3a6Iek=", // leaf: *.pirateweather.net
-            "sha256/G9LNNAql897egYsabashkzUCTEJkWBzgoEtk8X/678c=", // Amazon RSA 2048 M04
+            "sha256/wj55Ai1vSgkInVGCfd+aeztq3LLHKwAZug5GjsEt81k=", // leaf: *.pirateweather.net (2026-12-07)
+            "sha256/2PapRBB8oK8vWUGt2F5OvDkYXOCXOU4aHTiHNiWJbcs=", // Amazon RSA 2048 S21
             "sha256/++MBgDH5WGvL9Bcn5Be30cRcL0f5O+NyoXuWtQdX1aI=", // Amazon Root CA 1
         ),
         // Keyless, but the query carries the user's typed place name (privacy).
-        // Captured 2026-07-23 from the live Let's Encrypt chain; the long-lived
+        // Leaf recaptured 2026-12-07 from the live Let's Encrypt chain; the long-lived
         // ISRG root pin keeps this rotation-safe across the 90-day leaf cadence.
         "geocoding-api.open-meteo.com" to listOf(
-            "sha256/reVU4Wtm3aCYigAHoOasPjxb8Ns9uXYf+yULCbcaErw=", // leaf: CN=geocoding-api.open-meteo.com
+            "sha256/fos8qenfdGNY4Ss5g0NumojElXOUIOGdeOMsU6lXyDg=", // leaf: CN=geocoding-api.open-meteo.com
             "sha256/nWN7PSep5XDQdge5zK24CnCRXHr3KvzhKEGxsdqCX9E=", // intermediate: Let's Encrypt YR2
             "sha256/fk6IOKit1ild5647BH06ujSIq5XbCgqlbYl6ANhhi88=", // root: ISRG Root YR
         ),
