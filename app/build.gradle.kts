@@ -273,13 +273,6 @@ dependencies {
     // An unflavored debugImplementation pulls Firebase and Play Services into
     // freenetDebug, which contradicts the whole point of the F-Droid flavor.
 
-    // ACRA — crash reporting that works in both standard and freenet flavors
-    // (no Google Play Services dependency). Core + mail sender so F-Droid
-    // users can opt-in to emailing logs without any remote backend.
-    implementation(libs.acra.core)
-    implementation(libs.acra.mail)
-    implementation(libs.acra.dialog)
-
     // Desugaring
     coreLibraryDesugaring(libs.desugar)
 

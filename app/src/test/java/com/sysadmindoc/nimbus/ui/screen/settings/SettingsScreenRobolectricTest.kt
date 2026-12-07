@@ -28,6 +28,7 @@ import com.sysadmindoc.nimbus.data.repository.WindUnit
 import com.sysadmindoc.nimbus.data.repository.hourStart
 import com.sysadmindoc.nimbus.testing.setContentWithAccessibilityChecks
 import com.sysadmindoc.nimbus.ui.theme.NimbusTheme
+import com.sysadmindoc.nimbus.util.CrashLog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -88,6 +89,56 @@ class SettingsScreenRobolectricTest {
         composeTestRule.onNodeWithText(BuildConfig.VERSION_NAME).performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Open-Meteo, NWS, and more").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("LGPL-3.0").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsScreen_saysNoCrashesAreSavedAndOffersNoButtons() {
+        composeTestRule.setContentWithAccessibilityChecks {
+            NimbusTheme {
+                SettingsContent(
+                    settings = NimbusSettings(),
+                    onBack = {},
+                )
+            }
+        }
+
+        clickCategory("Advanced")
+        composeTestRule.onNodeWithText("Crash log").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("None saved").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Copy").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Delete").assertDoesNotExist()
+    }
+
+    @Test
+    fun settingsScreen_crashLogButtonsReachTheirActions() {
+        var saved = false
+        var copied = false
+        var deleted = false
+
+        composeTestRule.setContentWithAccessibilityChecks {
+            NimbusTheme {
+                SettingsContent(
+                    settings = NimbusSettings(),
+                    onBack = {},
+                    crashLog = CrashLog.Summary(count = 2, latestEpochMs = 1_765_000_000_000L),
+                    actions = SettingsActions(
+                        onSaveCrashLog = { saved = true },
+                        onCopyCrashLog = { copied = true },
+                        onDeleteCrashLog = { deleted = true },
+                    ),
+                )
+            }
+        }
+
+        clickCategory("Advanced")
+        composeTestRule.onNodeWithText("2 saved", substring = true).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Save").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Copy").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Delete").performScrollTo().performClick()
+
+        assertTrue(saved)
+        assertTrue(copied)
+        assertTrue(deleted)
     }
 
     @Test

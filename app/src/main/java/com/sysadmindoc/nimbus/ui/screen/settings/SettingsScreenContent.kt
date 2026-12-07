@@ -48,6 +48,8 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
@@ -121,6 +123,7 @@ import com.sysadmindoc.nimbus.ui.component.PredictiveBackScaffold
 import com.sysadmindoc.nimbus.ui.component.ScreenHeader
 import com.sysadmindoc.nimbus.ui.theme.*
 import com.sysadmindoc.nimbus.util.ActivityThresholds
+import com.sysadmindoc.nimbus.util.CrashLog
 import com.sysadmindoc.nimbus.util.WeatherFormatter
 import com.sysadmindoc.nimbus.util.displayNameRes
 import com.sysadmindoc.nimbus.util.labelRes
@@ -158,6 +161,7 @@ internal fun SettingsContent(
     pendingImportPreview: SettingsImportPreview? = null,
     locationOverrideProviders: Set<WeatherSourceProvider> = emptySet(),
     apiKeysNeedingReentry: Set<ApiKeyName> = emptySet(),
+    crashLog: CrashLog.Summary? = null,
     actions: SettingsActions = SettingsActions(),
 ) {
     PredictiveBackScaffold(onBack = onBack) {
@@ -210,6 +214,7 @@ internal fun SettingsContent(
                     pendingImportPreview = pendingImportPreview,
                     locationOverrideProviders = locationOverrideProviders,
                     apiKeysNeedingReentry = apiKeysNeedingReentry,
+                    crashLog = crashLog,
                 ),
                 actions = actions,
             )
@@ -280,6 +285,9 @@ internal data class SettingsActions(
     val onExportProviderDiagnostics: () -> Unit = {},
     val onExportDeliveryDiagnostics: () -> Unit = {},
     val onRunDeliveryNow: (DeliverySurface) -> Unit = {},
+    val onSaveCrashLog: () -> Unit = {},
+    val onCopyCrashLog: () -> Unit = {},
+    val onDeleteCrashLog: () -> Unit = {},
     val onActivityThresholds: (ActivityThresholds) -> Unit = {},
     val onConfirmSettingsImport: () -> Unit = {},
     val onCancelSettingsImport: () -> Unit = {},
@@ -296,6 +304,7 @@ private data class SettingsSupportState(
     val pendingImportPreview: SettingsImportPreview?,
     val locationOverrideProviders: Set<WeatherSourceProvider>,
     val apiKeysNeedingReentry: Set<ApiKeyName>,
+    val crashLog: CrashLog.Summary?,
 )
 
 @Composable
@@ -344,7 +353,7 @@ private fun SettingsCategoryContent(
                 supportState.pendingImportPreview,
                 actions,
             )
-            SettingsAboutSection(onNavigateToLicenses)
+            SettingsAboutSection(onNavigateToLicenses, supportState.crashLog, actions)
             SettingsWidgetTroubleshootSection()
         }
     }
@@ -1951,7 +1960,11 @@ private val ProviderFailureReason.labelRes: Int
     }
 
 @Composable
-private fun SettingsAboutSection(onNavigateToLicenses: () -> Unit) {
+private fun SettingsAboutSection(
+    onNavigateToLicenses: () -> Unit,
+    crashLog: CrashLog.Summary?,
+    actions: SettingsActions,
+) {
     SettingSection(
         title = stringResource(R.string.settings_about_title),
         description = stringResource(R.string.settings_about_desc),
@@ -1967,6 +1980,63 @@ private fun SettingsAboutSection(onNavigateToLicenses: () -> Unit) {
             contentDescription = stringResource(R.string.settings_licenses_cd),
             onClick = onNavigateToLicenses,
         )
+        Spacer(modifier = Modifier.height(6.dp))
+        SettingsCrashLog(crashLog, actions)
+    }
+}
+
+/**
+ * Crashes saved on this phone by [CrashLog]. Nothing is sent anywhere; the
+ * buttons only move the text where the user chooses, so it can go on an issue.
+ */
+@Composable
+private fun SettingsCrashLog(crashLog: CrashLog.Summary?, actions: SettingsActions) {
+    val context = LocalContext.current
+    val value = if (crashLog == null) {
+        stringResource(R.string.settings_crash_log_none)
+    } else {
+        val latest = android.text.format.DateUtils.formatDateTime(
+            context,
+            crashLog.latestEpochMs,
+            android.text.format.DateUtils.FORMAT_SHOW_DATE or
+                android.text.format.DateUtils.FORMAT_SHOW_TIME or
+                android.text.format.DateUtils.FORMAT_ABBREV_MONTH,
+        )
+        stringResource(R.string.settings_crash_log_value, crashLog.count, latest)
+    }
+    SettingInfo(stringResource(R.string.settings_crash_log_label), value)
+    Text(
+        stringResource(R.string.settings_crash_log_desc),
+        style = MaterialTheme.typography.bodySmall,
+        color = NimbusTextTertiary,
+        modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 8.dp),
+    )
+    if (crashLog != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SettingsTransferButton(
+                label = stringResource(R.string.settings_crash_log_save),
+                icon = Icons.Filled.FileDownload,
+                modifier = Modifier.weight(1f),
+                onClick = actions.onSaveCrashLog,
+            )
+            SettingsTransferButton(
+                label = stringResource(R.string.settings_crash_log_copy),
+                icon = Icons.Filled.ContentCopy,
+                modifier = Modifier.weight(1f),
+                onClick = actions.onCopyCrashLog,
+            )
+        }
+        TextButton(
+            onClick = actions.onDeleteCrashLog,
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.settings_crash_log_delete))
+        }
     }
 }
 

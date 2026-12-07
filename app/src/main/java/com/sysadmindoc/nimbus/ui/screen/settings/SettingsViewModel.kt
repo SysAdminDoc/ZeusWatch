@@ -1,5 +1,7 @@
 package com.sysadmindoc.nimbus.ui.screen.settings
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -14,6 +16,7 @@ import com.sysadmindoc.nimbus.data.repository.DeliverySurface
 import com.sysadmindoc.nimbus.util.AlertCheckWorker
 import com.sysadmindoc.nimbus.util.AlertNotificationHelper
 import com.sysadmindoc.nimbus.util.BackgroundWorkSync
+import com.sysadmindoc.nimbus.util.CrashLog
 import com.sysadmindoc.nimbus.util.DailyBriefingWorker
 import com.sysadmindoc.nimbus.util.HealthAlertWorker
 import com.sysadmindoc.nimbus.util.NowcastAlertWorker
@@ -25,8 +28,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -76,6 +82,53 @@ class SettingsViewModel @Inject constructor(
         // The enqueue is immediate but the run is not, so re-read the
         // schedule rather than leaving a stale next-run time on screen.
         _deliveryNextRuns.value = deliveryScheduleReader.nextScheduledRuns()
+    }
+
+    private val _crashLog = MutableStateFlow<CrashLog.Summary?>(null)
+
+    /** Saved crashes on this phone, or null when there are none. */
+    val crashLog: StateFlow<CrashLog.Summary?> = _crashLog.asStateFlow()
+
+    private val _crashLogEvents = MutableSharedFlow<CrashLogEvent>(extraBufferCapacity = 1)
+
+    /** One-shot results of the crash log buttons, shown as a toast. */
+    val crashLogEvents: SharedFlow<CrashLogEvent> = _crashLogEvents.asSharedFlow()
+
+    fun refreshCrashLog() = viewModelScope.launch {
+        _crashLog.value = withContext(Dispatchers.IO) { CrashLog.summary(appContext) }
+    }
+
+    fun saveCrashLog(uri: Uri) = viewModelScope.launch {
+        runCatching {
+            withContext(Dispatchers.IO) {
+                val text = CrashLog.readAll(appContext)
+                appContext.contentResolver.openOutputStream(uri, "wt")
+                    ?.bufferedWriter()?.use { writer -> writer.write(text) }
+                    ?: error("Could not open crash log file.")
+            }
+        }.fold(
+            onSuccess = { _crashLogEvents.emit(CrashLogEvent.SAVED) },
+            onFailure = {
+                Log.w(TAG, "Failed to save the crash log", it)
+                _crashLogEvents.emit(CrashLogEvent.SAVE_FAILED)
+            },
+        )
+    }
+
+    fun copyCrashLog() = viewModelScope.launch {
+        val text = withContext(Dispatchers.IO) { CrashLog.readAll(appContext) }
+        if (text.isEmpty()) return@launch
+        val clipboard = appContext.getSystemService(ClipboardManager::class.java) ?: return@launch
+        clipboard.setPrimaryClip(
+            ClipData.newPlainText(appContext.getString(R.string.settings_crash_log_clip_label), text),
+        )
+        _crashLogEvents.emit(CrashLogEvent.COPIED)
+    }
+
+    fun deleteCrashLog() = viewModelScope.launch {
+        withContext(Dispatchers.IO) { CrashLog.clear(appContext) }
+        _crashLog.value = withContext(Dispatchers.IO) { CrashLog.summary(appContext) }
+        _crashLogEvents.emit(CrashLogEvent.DELETED)
     }
 
     fun exportDeliveryDiagnostics(uri: Uri) = viewModelScope.launch {
@@ -449,6 +502,13 @@ internal fun savedLocationOverrideProviders(
         listOfNotNull(overrides.forecast, overrides.alerts)
     }
     .toSet()
+
+enum class CrashLogEvent(@StringRes val messageRes: Int) {
+    SAVED(R.string.settings_crash_log_saved),
+    SAVE_FAILED(R.string.settings_crash_log_save_error),
+    COPIED(R.string.settings_crash_log_copied),
+    DELETED(R.string.settings_crash_log_deleted),
+}
 
 enum class SettingsTransferStatusTone {
     SUCCESS,

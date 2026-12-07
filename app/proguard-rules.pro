@@ -60,11 +60,6 @@
 -keep interface com.google.mlkit.genai.** { *; }
 -dontwarn com.google.mlkit.genai.**
 
-# ACRA crash reporting (both flavors). Keeps reporter factories + config classes.
--keep class org.acra.** { *; }
--keep @org.acra.annotation.* class * { *; }
--dontwarn org.acra.**
-
 # Coroutines
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}

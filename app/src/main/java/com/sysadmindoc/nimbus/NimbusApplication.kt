@@ -15,7 +15,7 @@ import com.sysadmindoc.nimbus.di.DefaultDispatcher
 import com.sysadmindoc.nimbus.security.CommunityReportSecurityInitializer
 import com.sysadmindoc.nimbus.util.AlertNotificationHelper
 import com.sysadmindoc.nimbus.util.BackgroundWorkSync
-import com.sysadmindoc.nimbus.util.CrashReporting
+import com.sysadmindoc.nimbus.util.CrashLog
 import com.sysadmindoc.nimbus.util.DatabaseMaintenanceWorker
 import com.sysadmindoc.nimbus.util.WeatherNotificationHelper
 import com.sysadmindoc.nimbus.widget.WidgetPreviewPublisher
@@ -60,14 +60,14 @@ class NimbusApplication : Application(), Configuration.Provider, SingletonImageL
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
-        // ACRA must initialise in attachBaseContext so its sentinel process
-        // starts before any other component can trigger a crash.
-        CrashReporting.install(this)
+        // Installed this early so a crash in any later startup step, in any
+        // process, still lands in the local crash log.
+        CrashLog.install(base)
     }
 
     override fun onCreate() {
         super.onCreate()
-        // Satellite processes (":smartspacer", ACRA's sentinel) must not run the
+        // Satellite processes (":smartspacer") must not run the
         // main-process startup block: it would spin up a second WorkManager,
         // race the Tink keyset init in EncryptedApiKeyStore against the main
         // process (which can wipe stored API keys), and activate the

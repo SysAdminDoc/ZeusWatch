@@ -30,7 +30,6 @@ coroutines = "1.11.0"
 kotlinx-collections-immutable = "0.5.2"
 desugar = "2.1.5"
 maplibre = "13.7.1"
-acra = "5.14.2"
 detekt = "1.23.8"
 benchmark = "1.5.0"
 profileinstaller = "1.4.1"
@@ -138,11 +137,6 @@ smartspacer-plugin = { group = "com.kieronquinn.smartspacer", name = "sdk-plugin
 
 # MapLibre
 maplibre = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibre" }
-
-# ACRA crash reporting (GMS-free, works in both standard and freenet flavors).
-acra-core = { group = "ch.acra", name = "acra-core", version.ref = "acra" }
-acra-dialog = { group = "ch.acra", name = "acra-dialog", version.ref = "acra" }
-acra-mail = { group = "ch.acra", name = "acra-mail", version.ref = "acra" }
 
 # Desugaring
 desugar = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugar" }

@@ -26,7 +26,7 @@
       "name": "androidx.annotation:annotation",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/androidx",
-      "version": "1.11.0"
+      "version": "1.10.0"
     },
     {
       "license": "Apache-2.0",
@@ -40,7 +40,7 @@
       "name": "androidx.annotation:annotation-jvm",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/androidx",
-      "version": "1.11.0"
+      "version": "1.10.0"
     },
     {
       "license": "Apache-2.0",
@@ -1136,27 +1136,6 @@
     },
     {
       "license": "Apache-2.0",
-      "name": "ch.acra:acra-core",
-      "standardOnly": false,
-      "url": "https://github.com/ACRA/acra",
-      "version": "5.14.2"
-    },
-    {
-      "license": "Apache-2.0",
-      "name": "ch.acra:acra-dialog",
-      "standardOnly": false,
-      "url": "https://github.com/ACRA/acra",
-      "version": "5.14.2"
-    },
-    {
-      "license": "Apache-2.0",
-      "name": "ch.acra:acra-mail",
-      "standardOnly": false,
-      "url": "https://github.com/ACRA/acra",
-      "version": "5.14.2"
-    },
-    {
-      "license": "Apache-2.0",
       "name": "com.airbnb.android:lottie",
       "standardOnly": false,
       "url": "https://github.com/airbnb/lottie-android",
@@ -1294,13 +1273,6 @@
       "standardOnly": true,
       "url": "https://developers.google.com/android",
       "version": "4.1.1.4"
-    },
-    {
-      "license": "Apache-2.0",
-      "name": "com.google.auto.service:auto-service-annotations",
-      "standardOnly": false,
-      "url": "https://github.com/google/auto/tree/main/service",
-      "version": "1.1.1"
     },
     {
       "license": "LGPL-2.1",

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -147,6 +148,24 @@ fun SettingsScreen(
     ) { uri ->
         if (uri != null) viewModel.exportDeliveryDiagnostics(uri)
     }
+    val crashLog by viewModel.crashLog.collectAsStateWithLifecycle()
+    val saveCrashLogLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) viewModel.saveCrashLog(uri)
+    }
+    LaunchedEffect(Unit) { viewModel.refreshCrashLog() }
+    LaunchedEffect(viewModel) {
+        viewModel.crashLogEvents.collect { event ->
+            // Android 13 and up confirms a copy itself; a second toast on top
+            // of the system's is noise.
+            val systemConfirms = event == CrashLogEvent.COPIED &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            if (!systemConfirms) {
+                Toast.makeText(context, event.messageRes, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     SettingsContent(
         settings = settings,
         onBack = onBack,
@@ -163,6 +182,7 @@ fun SettingsScreen(
         pendingImportPreview = pendingImportPreview,
         locationOverrideProviders = locationOverrideProviders,
         apiKeysNeedingReentry = apiKeysNeedingReentry,
+        crashLog = crashLog,
         actions = SettingsActions(
             onTempUnit = viewModel::setTempUnit,
             onWindUnit = viewModel::setWindUnit,
@@ -259,6 +279,9 @@ fun SettingsScreen(
                 exportDeliveryDiagnosticsLauncher.launch("zeuswatch-delivery-health.txt")
             },
             onRunDeliveryNow = viewModel::runDeliveryNow,
+            onSaveCrashLog = { saveCrashLogLauncher.launch("zeuswatch-crash-log.txt") },
+            onCopyCrashLog = viewModel::copyCrashLog,
+            onDeleteCrashLog = viewModel::deleteCrashLog,
             onActivityThresholds = viewModel::setActivityThresholds,
             onConfirmSettingsImport = viewModel::confirmPendingImport,
             onCancelSettingsImport = viewModel::cancelPendingImport,

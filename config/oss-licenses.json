@@ -257,10 +257,6 @@
       "license": "Apache-2.0",
       "url": "https://github.com/cashapp/turbine"
     },
-    "ch.acra": {
-      "license": "Apache-2.0",
-      "url": "https://github.com/ACRA/acra"
-    },
     "com.airbnb.android": {
       "license": "Apache-2.0",
       "url": "https://github.com/airbnb/lottie-android"
