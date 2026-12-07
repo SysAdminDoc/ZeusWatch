@@ -147,9 +147,10 @@
     <string name="whats_new_version">Versión %1$s</string>
     <string name="whats_new_done">Entendido</string>
     <string-array name="whats_new_items">
-        <item>Un tema claro normal. Actívalo en Ajustes, Apariencia, Modo de tema.</item>
-        <item>La presión ya se puede mostrar en mmHg.</item>
-        <item>Las alertas mundiales ahora solo muestran avisos que cubren tu zona.</item>
+        <item>Avisos de Meteo-France Vigilance para Francia continental y Córcega. Elígelos en Ajustes, Avanzado, Fuentes de datos.</item>
+        <item>Los detalles de los fallos ahora se quedan en tu teléfono. Están en Ajustes, Avanzado, Acerca de.</item>
+        <item>Con FlatBuffers de Open-Meteo activado, los detalles de cada día ahora muestran las horas de lluvia y de sol.</item>
+        <item>Detalles de hoy se mantiene alineado con tamaños de texto grandes.</item>
     </string-array>
     <string name="custom_alerts_rule_center">Centro de reglas</string>
     <string name="custom_alert_metric_temp_high_today">Máxima de hoy</string>

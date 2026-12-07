@@ -151,9 +151,10 @@
     <string name="whats_new_version">Version %1$s</string>
     <string name="whats_new_done">Got it</string>
     <string-array name="whats_new_items">
-        <item>A regular light theme. Turn it on under Settings, Appearance, Theme Mode.</item>
-        <item>Pressure can now show in mmHg.</item>
-        <item>Worldwide alerts now only show warnings that cover your area.</item>
+        <item>Meteo-France Vigilance warnings for mainland France and Corsica. Choose them under Settings, Advanced, Data Sources.</item>
+        <item>Crash details now stay on your phone. Find them under Settings, Advanced, About.</item>
+        <item>With Open-Meteo FlatBuffers on, a day\'s details now show rain hours and sunshine.</item>
+        <item>Today\'s Details stays lined up at large text sizes.</item>
     </string-array>
     <string name="custom_alerts_rule_center">Rule center</string>
     <string name="custom_alert_metric_temp_high_today">Today\'s high</string>
