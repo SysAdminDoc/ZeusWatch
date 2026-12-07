@@ -110,84 +110,98 @@
       "name": "androidx.compose.animation:animation",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.animation:animation-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.animation:animation-core",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.animation:animation-core-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.foundation:foundation",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.foundation:foundation-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.foundation:foundation-layout",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.foundation:foundation-layout-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.material3:material3",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.material3:material3-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.4.0"
+      "version": "1.5.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "androidx.compose.material3:material3-ripple",
+      "standardOnly": false,
+      "url": "https://developer.android.com/jetpack/compose",
+      "version": "1.5.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "androidx.compose.material3:material3-ripple-android",
+      "standardOnly": false,
+      "url": "https://developer.android.com/jetpack/compose",
+      "version": "1.5.0"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.material3:material3-window-size-class",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.material3:material3-window-size-class-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.4.0"
+      "version": "1.5.0"
     },
     {
       "license": "Apache-2.0",
@@ -222,175 +236,175 @@
       "name": "androidx.compose.material:material-ripple",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.material:material-ripple-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.runtime:runtime",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.runtime:runtime-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.runtime:runtime-annotation",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.runtime:runtime-annotation-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.runtime:runtime-retain",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.runtime:runtime-retain-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.runtime:runtime-saveable",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.runtime:runtime-saveable-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-geometry",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-geometry-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-graphics",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-graphics-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-text",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-text-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-tooling-preview",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-tooling-preview-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-unit",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-unit-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-util",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose.ui:ui-util-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "1.12.1"
+      "version": "1.13.1"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.compose:compose-bom",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/compose",
-      "version": "2026.09.00"
+      "version": "2026.12.00"
     },
     {
       "license": "Apache-2.0",
@@ -565,14 +579,14 @@
       "name": "androidx.emoji2:emoji2",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/androidx",
-      "version": "1.4.0"
+      "version": "1.7.0"
     },
     {
       "license": "Apache-2.0",
       "name": "androidx.emoji2:emoji2-views-helper",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/androidx",
-      "version": "1.4.0"
+      "version": "1.7.0"
     },
     {
       "license": "Apache-2.0",
@@ -626,6 +640,20 @@
     {
       "license": "Apache-2.0",
       "name": "androidx.graphics:graphics-path",
+      "standardOnly": false,
+      "url": "https://developer.android.com/jetpack/androidx",
+      "version": "1.1.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "androidx.graphics:graphics-shapes",
+      "standardOnly": false,
+      "url": "https://developer.android.com/jetpack/androidx",
+      "version": "1.0.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "androidx.graphics:graphics-shapes-android",
       "standardOnly": false,
       "url": "https://developer.android.com/jetpack/androidx",
       "version": "1.0.1"
@@ -1433,7 +1461,7 @@
       "name": "com.google.flatbuffers:flatbuffers-java",
       "standardOnly": false,
       "url": "https://github.com/google/flatbuffers",
-      "version": "23.5.26"
+      "version": "25.2.10"
     },
     {
       "license": "Apache-2.0",
@@ -1531,7 +1559,7 @@
       "name": "com.open-meteo:sdk",
       "standardOnly": false,
       "url": "https://github.com/open-meteo/sdk",
-      "version": "1.10.0"
+      "version": "1.31.2"
     },
     {
       "license": "Apache-2.0",
