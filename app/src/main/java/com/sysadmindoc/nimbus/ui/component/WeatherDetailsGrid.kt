@@ -5,8 +5,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sysadmindoc.nimbus.R
@@ -60,63 +63,70 @@ fun WeatherDetailsGrid(
             color = NimbusTextSecondary,
         )
         Spacer(modifier = Modifier.height(16.dp))
-        DetailRow(
-            left = DetailItem(Icons.Filled.WaterDrop, stringResource(R.string.humidity), WeatherFormatter.formatHumidity(current.humidity)),
-            right = DetailItem(
-                Icons.Outlined.Air, stringResource(R.string.wind),
-                WeatherFormatter.formatWindSpeed(current.windSpeed, current.windDirection, s),
-                subtitle = current.windGusts?.let {
-                    stringResource(R.string.forecast_gusts_value, WeatherFormatter.formatWindSpeed(it, s))
-                },
-            ),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        DetailRow(
-            left = DetailItem(
-                Icons.Outlined.WbSunny,
-                stringResource(R.string.card_type_uv_index),
-                WeatherFormatter.formatUvIndex(current.uvIndex),
-                stringResource(WeatherFormatter.uvDescriptionRes(current.uvIndex)),
-            ),
-            right = DetailItem(
-                Icons.Filled.Compress, stringResource(R.string.pressure),
-                WeatherFormatter.formatPressure(current.pressure, s),
-                subtitle = WeatherFormatter.pressureTrendRes(hourly)?.let { stringResource(it) },
-            ),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        DetailRow(
-            left = DetailItem(Icons.Filled.Visibility, stringResource(R.string.visibility), WeatherFormatter.formatVisibility(current.visibility, s)),
-            right = run {
-                val dewComfort = current.dewPoint?.let { stringResource(WeatherFormatter.dewPointComfortRes(it)) }
+        // Cells fill the grid in pairs, left to right. Each row is as tall as
+        // its taller cell, so a cell with a second label line or a wrapped
+        // reading no longer stands taller than its neighbour.
+        Grid(
+            config = {
+                // minmax(0, 1fr) rather than a bare 1fr: two equal halves
+                // whatever the cells hold, as the weighted Row gave before.
+                repeat(DETAIL_COLUMNS) { column(minmax(0.dp, 1.fr)) }
+                columnGap(12.dp)
+                rowGap(16.dp)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            DetailCell(DetailItem(Icons.Filled.WaterDrop, stringResource(R.string.humidity), WeatherFormatter.formatHumidity(current.humidity)))
+            DetailCell(
+                DetailItem(
+                    Icons.Outlined.Air, stringResource(R.string.wind),
+                    WeatherFormatter.formatWindSpeed(current.windSpeed, current.windDirection, s),
+                    subtitle = current.windGusts?.let {
+                        stringResource(R.string.forecast_gusts_value, WeatherFormatter.formatWindSpeed(it, s))
+                    },
+                ),
+            )
+            DetailCell(
+                DetailItem(
+                    Icons.Outlined.WbSunny,
+                    stringResource(R.string.card_type_uv_index),
+                    WeatherFormatter.formatUvIndex(current.uvIndex),
+                    stringResource(WeatherFormatter.uvDescriptionRes(current.uvIndex)),
+                ),
+            )
+            DetailCell(
+                DetailItem(
+                    Icons.Filled.Compress, stringResource(R.string.pressure),
+                    WeatherFormatter.formatPressure(current.pressure, s),
+                    subtitle = WeatherFormatter.pressureTrendRes(hourly)?.let { stringResource(it) },
+                ),
+            )
+            DetailCell(DetailItem(Icons.Filled.Visibility, stringResource(R.string.visibility), WeatherFormatter.formatVisibility(current.visibility, s)))
+            DetailCell(
                 DetailItem(
                     Icons.Outlined.Thermostat, stringResource(R.string.dew_point),
                     if (current.dewPoint != null) WeatherFormatter.formatDewPoint(current.dewPoint, s) else "--",
-                    subtitle = dewComfort,
+                    subtitle = current.dewPoint?.let { stringResource(WeatherFormatter.dewPointComfortRes(it)) },
                     subtitleColor = current.dewPoint?.let { dewPointComfortColor(it) },
-                )
-            },
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        DetailRow(
-            left = DetailItem(Icons.Outlined.WbSunny, stringResource(R.string.sunrise), WeatherFormatter.formatTime(current.sunrise, s)),
-            right = DetailItem(Icons.Outlined.WbTwilight, stringResource(R.string.sunset), WeatherFormatter.formatTime(current.sunset, s)),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        DetailRow(
-            left = DetailItem(Icons.Outlined.Cloud, stringResource(R.string.card_type_cloud_cover), WeatherFormatter.formatCloudCover(current.cloudCover)),
-            right = DetailItem(Icons.Filled.WaterDrop, stringResource(R.string.precipitation), WeatherFormatter.formatPrecipitation(current.precipitation, s)),
-        )
-        // Snowfall row (shown when snow is present)
-        if ((current.snowfall ?: 0.0) > 0 || (current.snowDepth ?: 0.0) > 0) {
-            Spacer(modifier = Modifier.height(16.dp))
-            DetailRow(
-                left = DetailItem(Icons.Outlined.AcUnit, stringResource(R.string.snowfall), current.snowfall?.let { WeatherFormatter.formatSnowfall(it, s) } ?: "--"),
-                right = DetailItem(Icons.Outlined.AcUnit, stringResource(R.string.details_snow_depth), current.snowDepth?.let { WeatherFormatter.formatSnowDepth(it, s) } ?: "--"),
+                ),
             )
+            DetailCell(DetailItem(Icons.Outlined.WbSunny, stringResource(R.string.sunrise), WeatherFormatter.formatTime(current.sunrise, s)))
+            DetailCell(DetailItem(Icons.Outlined.WbTwilight, stringResource(R.string.sunset), WeatherFormatter.formatTime(current.sunset, s)))
+            DetailCell(DetailItem(Icons.Outlined.Cloud, stringResource(R.string.card_type_cloud_cover), WeatherFormatter.formatCloudCover(current.cloudCover)))
+            DetailCell(DetailItem(Icons.Filled.WaterDrop, stringResource(R.string.precipitation), WeatherFormatter.formatPrecipitation(current.precipitation, s)))
+            // Snowfall row (shown when snow is present)
+            if ((current.snowfall ?: 0.0) > 0 || (current.snowDepth ?: 0.0) > 0) {
+                DetailCell(DetailItem(Icons.Outlined.AcUnit, stringResource(R.string.snowfall), current.snowfall?.let { WeatherFormatter.formatSnowfall(it, s) } ?: "--"))
+                DetailCell(DetailItem(Icons.Outlined.AcUnit, stringResource(R.string.details_snow_depth), current.snowDepth?.let { WeatherFormatter.formatSnowDepth(it, s) } ?: "--"))
+            }
         }
     }
 }
+
+private const val DETAIL_COLUMNS = 2
+
+/** Marks each cell of the details card so layout tests can measure it. */
+internal const val DETAILS_CELL_TEST_TAG = "details_cell"
 
 private data class DetailItem(
     val icon: ImageVector,
@@ -127,20 +137,12 @@ private data class DetailItem(
 )
 
 @Composable
-private fun DetailRow(left: DetailItem, right: DetailItem) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DetailCell(item = left, modifier = Modifier.weight(1f))
-        DetailCell(item = right, modifier = Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun DetailCell(item: DetailItem, modifier: Modifier = Modifier) {
+private fun DetailCell(item: DetailItem) {
     Column(
-        modifier = modifier
+        modifier = Modifier
+            // Stretch to the grid track so both cells of a row share its height.
+            .fillMaxSize()
+            .testTag(DETAILS_CELL_TEST_TAG)
             .clip(RoundedCornerShape(10.dp))
             .background(NimbusOverlayInk.copy(alpha = 0.04f))
             .border(1.dp, NimbusOverlayInk.copy(alpha = 0.06f), RoundedCornerShape(10.dp))

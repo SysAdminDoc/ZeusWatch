@@ -130,6 +130,9 @@ android {
         // classes in 1c667cb. The only on-device lane is :benchmark (baseline
         // profile, startupGate).
         unitTests.isIncludeAndroidResources = true
+        // Gradle's default 512 MB test heap is too tight for a growing
+        // Robolectric suite: each SDK sandbox lives as long as the worker.
+        unitTests.all { it.maxHeapSize = "1536m" }
     }
 
     packaging {
