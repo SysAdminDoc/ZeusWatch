@@ -135,9 +135,9 @@ class OpenMeteoFlatBufferAdapter @Inject constructor() {
                 altitude = 10,
                 aggregation = Aggregation.dominant,
             ),
-            precipitationHours = values(Variable.precipitation_hours, aggregation = Aggregation.sum),
+            precipitationHours = dailyTotal(Variable.precipitation_hours),
             snowfallSum = values(Variable.snowfall, aggregation = Aggregation.sum),
-            sunshineDuration = values(Variable.sunshine_duration, aggregation = Aggregation.sum),
+            sunshineDuration = dailyTotal(Variable.sunshine_duration),
             windGustsMax = values(Variable.wind_gusts, altitude = 10, aggregation = Aggregation.maximum),
         )
     }
@@ -165,6 +165,15 @@ class OpenMeteoFlatBufferAdapter @Inject constructor() {
         altitude: Int? = null,
         aggregation: Int? = null,
     ): List<Int?>? = values(variable, altitude, aggregation)?.map { it?.roundToInt() }
+
+    /**
+     * A daily total that is a variable of its own, such as precipitation hours
+     * or sunshine duration. The server tags those with aggregation `none`,
+     * unlike `precipitation_sum`, which is `precipitation` summed. Either tag
+     * is read, so a server that starts saying `sum` keeps working.
+     */
+    private fun VariablesWithTime.dailyTotal(variable: Int): List<Double?>? =
+        values(variable, aggregation = Aggregation.sum) ?: values(variable, aggregation = Aggregation.none)
 
     private fun VariablesWithTime.timeValues(
         variable: Int,
