@@ -21,6 +21,7 @@ import com.sysadmindoc.nimbus.data.api.JmaAlertApi
 import com.sysadmindoc.nimbus.data.api.MetNorwayApi
 import com.sysadmindoc.nimbus.data.api.MeteoAlarmAdapter
 import com.sysadmindoc.nimbus.data.api.MeteoAlarmApi
+import com.sysadmindoc.nimbus.data.api.MeteoFranceVigilanceApi
 import com.sysadmindoc.nimbus.data.api.NoaaSwpcApi
 import com.sysadmindoc.nimbus.data.api.NwsAlertAdapter
 import com.sysadmindoc.nimbus.data.api.OpenMeteoClimateApi
@@ -373,6 +374,28 @@ object NetworkModule {
         @Named("geosphere_warn") retrofit: Retrofit,
     ): GeoSphereAustriaWarnApi {
         return retrofit.create(GeoSphereAustriaWarnApi::class.java)
+    }
+
+    // A check reads an index of under a kilobyte, and the map only when a new
+    // bulletin is out. The limiter is there to honour Retry-After.
+    private val vigilanceRateLimiter = RateLimitInterceptor("meteofrance_vigilance", rate = 1.0, burst = 6)
+
+    @Provides
+    @Singleton
+    @Named("meteofrance_vigilance")
+    fun provideMeteoFranceVigilanceRetrofit(client: OkHttpClient): Retrofit {
+        val vigilanceClient = client.newBuilder()
+            .addInterceptor(vigilanceRateLimiter)
+            .build()
+        return buildRetrofit(MeteoFranceVigilanceApi.BASE_URL, vigilanceClient)
+    }
+
+    @Provides
+    @Singleton
+    fun provideMeteoFranceVigilanceApi(
+        @Named("meteofrance_vigilance") retrofit: Retrofit,
+    ): MeteoFranceVigilanceApi {
+        return retrofit.create(MeteoFranceVigilanceApi::class.java)
     }
 
     @Provides

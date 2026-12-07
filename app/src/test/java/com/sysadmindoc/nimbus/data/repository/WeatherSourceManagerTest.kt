@@ -3,6 +3,7 @@ package com.sysadmindoc.nimbus.data.repository
 import com.sysadmindoc.nimbus.data.api.BmkgAlertAdapter
 import com.sysadmindoc.nimbus.data.api.GeoSphereAustriaAlertAdapter
 import com.sysadmindoc.nimbus.data.api.GeoSphereAustriaNowcastAdapter
+import com.sysadmindoc.nimbus.data.api.MeteoFranceVigilanceAlertAdapter
 import com.sysadmindoc.nimbus.data.model.*
 import com.sysadmindoc.nimbus.di.WeatherSourceAdapterModule
 import io.mockk.*
@@ -45,6 +46,7 @@ class WeatherSourceManagerTest {
     private lateinit var bmkgAlertAdapter: BmkgAlertAdapter
     private lateinit var geoSphereAustriaAlertAdapter: GeoSphereAustriaAlertAdapter
     private lateinit var geoSphereAustriaNowcastAdapter: GeoSphereAustriaNowcastAdapter
+    private lateinit var vigilanceAlertAdapter: MeteoFranceVigilanceAlertAdapter
     private lateinit var timeZoneResolver: LocationTimeZoneResolver
     private lateinit var providerHealthRepository: ProviderHealthRepository
     private lateinit var manager: WeatherSourceManager
@@ -119,6 +121,7 @@ class WeatherSourceManagerTest {
         bmkgAlertAdapter = mockk()
         geoSphereAustriaAlertAdapter = mockk()
         geoSphereAustriaNowcastAdapter = mockk()
+        vigilanceAlertAdapter = mockk()
         timeZoneResolver = mockk()
         providerHealthRepository = mockk(relaxed = true)
         every { prefs.settings } returns flowOf(defaultSettings)
@@ -192,6 +195,8 @@ class WeatherSourceManagerTest {
             geoSphereAustriaAlertAdapter,
             geoSphereAustriaNowcastAdapter,
         ),
+        WeatherSourceProvider.METEO_FRANCE_VIGILANCE to
+            WeatherSourceAdapterModule.provideMeteoFranceVigilanceAdapter(vigilanceAlertAdapter),
     )
 
     // ── Forecast Tests ──
@@ -772,6 +777,27 @@ class WeatherSourceManagerTest {
         }
     }
 
+    @Test
+    fun getAlertsDelegatesVigilanceProviderToVigilanceAdapter() = runTest {
+        val settingsWithVigilance = defaultSettings.copy(
+            sourceConfig = defaultSettings.sourceConfig.copy(
+                alerts = WeatherSourceProvider.METEO_FRANCE_VIGILANCE,
+            )
+        )
+        every { prefs.settings } returns flowOf(settingsWithVigilance)
+        coEvery { vigilanceAlertAdapter.getAlerts(any(), any()) } returns Result.success(emptyList())
+
+        val result = manager.getAlerts(46.5802, 0.3404)
+
+        assertTrue(result.isSuccess)
+        coVerify(exactly = 1) {
+            vigilanceAlertAdapter.getAlerts(46.5802, 0.3404)
+        }
+        coVerify(exactly = 0) {
+            alertAdapter.getAlerts(any(), any(), any(), any(), any())
+        }
+    }
+
     // ── Air Quality Tests ──
 
     @Test
@@ -1031,6 +1057,7 @@ class WeatherSourceManagerTest {
         assertTrue(alertProviders.contains(WeatherSourceProvider.HKO))
         assertTrue(alertProviders.contains(WeatherSourceProvider.BMKG))
         assertTrue(alertProviders.contains(WeatherSourceProvider.GEOSPHERE_AUSTRIA))
+        assertTrue(alertProviders.contains(WeatherSourceProvider.METEO_FRANCE_VIGILANCE))
         assertTrue(alertProviders.contains(WeatherSourceProvider.METEOALARM))
         assertTrue(alertProviders.contains(WeatherSourceProvider.JMA))
     }

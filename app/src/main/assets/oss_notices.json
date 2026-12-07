@@ -2199,6 +2199,13 @@
       "version": "public feed"
     },
     {
+      "license": "Licence Ouverte 2.0",
+      "name": "IGN ADMIN EXPRESS department outlines of France",
+      "standardOnly": false,
+      "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+      "version": "COG CARTO PE, simplified to 300 m"
+    },
+    {
       "license": "AGPL-3.0",
       "name": "LibreWXR radar and CAP alerts",
       "standardOnly": false,
@@ -2287,6 +2294,11 @@
       "license": "CC-BY-4.0",
       "name": "MET Norway",
       "url": "https://api.met.no/doc/TermsOfService"
+    },
+    {
+      "license": "Licence Ouverte 2.0",
+      "name": "Meteo-France Vigilance",
+      "url": "https://www.data.gouv.fr/datasets/vigilance-meteorologique"
     },
     {
       "license": "CC-BY-4.0",

@@ -49,6 +49,7 @@ PROVIDER_ATTRIBUTION = {
     "HKO": ("Hong Kong Observatory", "HKSAR Government Terms", "https://data.gov.hk/en/terms-and-conditions"),
     "BMKG": ("BMKG Indonesia", "BMKG Terms", "https://data.bmkg.go.id/"),
     "GEOSPHERE_AUSTRIA": ("GeoSphere Austria", "CC-BY-4.0", "https://data.hub.geosphere.at/"),
+    "METEO_FRANCE_VIGILANCE": ("Meteo-France Vigilance", "Licence Ouverte 2.0", "https://www.data.gouv.fr/datasets/vigilance-meteorologique"),
     "METEOALARM": ("MeteoAlarm / EUMETNET", "MeteoAlarm Terms", "https://www.meteoalarm.org/en/live/page/disclaimer"),
     "JMA": ("Japan Meteorological Agency", "JMA Terms", "https://www.jma.go.jp/jma/en/copyright.html"),
 }
@@ -81,6 +82,17 @@ EXTRA_NOTICES = [
         "version": "tile service",
         "license": "ODbL-1.0",
         "url": "https://www.openstreetmap.org/copyright",
+        "standardOnly": False,
+    },
+    {
+        # Bundled as france_departments.json, see tools/build_france_departments.py.
+        "name": "IGN ADMIN EXPRESS department outlines of France",
+        "version": "COG CARTO PE, simplified to 300 m",
+        "license": "Licence Ouverte 2.0",
+        "url": (
+            "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-"
+            "admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe"
+        ),
         "standardOnly": False,
     },
     {

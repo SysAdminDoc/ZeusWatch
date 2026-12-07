@@ -162,6 +162,7 @@ def provider_checks() -> list[ContractCheck]:
     bright_sky_start = (today - timedelta(days=1)).isoformat()
     bright_sky_end = (today + timedelta(days=1)).isoformat()
     eccc_today = today.strftime("%Y%m%d")
+    vigilance_today = today.strftime("%Y/%m/%d")
     open_meteo_query = urlencode(
         {
             "latitude": NYC_LATITUDE,
@@ -630,6 +631,19 @@ def provider_checks() -> list[ContractCheck]:
             data_types=("ALERTS",),
             coverage=f"Vienna, AT ({VIENNA_LATITUDE},{VIENNA_LONGITUDE})",
             schema_assertion="GeoJSON Feature response has a properties.warnings list",
+        ),
+        ContractCheck(
+            key="meteo-france-vigilance-day-index",
+            name="Meteo-France Vigilance bulletin index",
+            url=f"https://files.data.gouv.fr/meteofrance/data/vigilance/metropole/{vigilance_today}/",
+            docs_url="https://www.data.gouv.fr/datasets/vigilance-meteorologique",
+            validator=validate_vigilance_day_index,
+            providers=("METEO_FRANCE_VIGILANCE",),
+            data_types=("ALERTS",),
+            coverage="Mainland France and Corsica, current-day bulletin index",
+            schema_assertion="day index lists six-digit bulletin folders, or nothing before the day's first bulletin",
+            unavailable_policy="alerts only; a missing bulletin is a failure, never an all-clear",
+            response_format="text",
         ),
         ContractCheck(
             key="meteoalarm-germany",
@@ -1127,6 +1141,21 @@ def validate_geosphere_warnings(data: Any) -> ValidationResult:
         if "warnstufeid" not in warning_properties or "warntypid" not in warning_properties:
             return ValidationResult(False, "warning properties must include warnstufeid and warntypid")
     return ValidationResult(True, f"{len(warnings)} GeoSphere point warnings")
+
+
+def validate_vigilance_day_index(data: Any) -> ValidationResult:
+    """The day listing MeteoFranceVigilanceAlertAdapter finds bulletin folders in."""
+    if not isinstance(data, str):
+        return ValidationResult(False, "expected text/html index")
+    # Same pattern the adapter reads: a link that ends in an HHMMSS folder.
+    folders = set(re.findall(r'/(\d{6})/"', data))
+    if folders:
+        return ValidationResult(True, f"{len(folders)} Vigilance bulletins listed today")
+    # Before the day's first bulletin the archive answers 200 with this page,
+    # and the adapter reads the day before.
+    if "No Files Available for Listing" in data:
+        return ValidationResult(True, "no Vigilance bulletin yet today")
+    return ValidationResult(False, "Vigilance day index lists no bulletin folders")
 
 
 def validate_fmi_wfs_forecast(data: Any) -> ValidationResult:

@@ -169,6 +169,24 @@ class ProviderContractTests(unittest.TestCase):
 
         self.assertTrue(result.ok)
 
+    def test_vigilance_index_validator_reads_the_folders_the_adapter_reads(self) -> None:
+        listed = contracts.validate_vigilance_day_index(
+            "<h1>Index of /data/vigilance/metropole/2026/12/07/</h1>"
+            "<a href=\"../\">..</a>"
+            "<a href=\"/meteofrance/data/vigilance/metropole/2026/12/07/050016/\">050016/</a>"
+            "<a href=\"/meteofrance/data/vigilance/metropole/2026/12/07/150004/\">150004/</a>"
+        )
+        self.assertTrue(listed.ok)
+        self.assertIn("2 Vigilance bulletins", listed.message)
+        # What the archive serves for a day with no bulletin yet.
+        self.assertTrue(
+            contracts.validate_vigilance_day_index(
+                "<title>No Files Available for Listing</title><h1>No Files Available for Listing</h1>"
+            ).ok
+        )
+        self.assertFalse(contracts.validate_vigilance_day_index("<h1>Index of /data/vigilance/</h1>").ok)
+        self.assertFalse(contracts.validate_vigilance_day_index({"product": {}}).ok)
+
     def test_wmo_point_validator_needs_dated_cap_paths(self) -> None:
         row = {
             "capurl": "cn-cma-xx/2026/11/14/23/45/00-2125.xml",

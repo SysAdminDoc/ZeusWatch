@@ -176,6 +176,7 @@ internal val WeatherSourceProvider.displayNameRes: Int
         WeatherSourceProvider.HKO -> R.string.weather_source_hko
         WeatherSourceProvider.BMKG -> R.string.weather_source_bmkg
         WeatherSourceProvider.GEOSPHERE_AUSTRIA -> R.string.weather_source_geosphere_austria
+        WeatherSourceProvider.METEO_FRANCE_VIGILANCE -> R.string.weather_source_meteo_france_vigilance
         WeatherSourceProvider.METEOALARM -> R.string.weather_source_meteoalarm
         WeatherSourceProvider.JMA -> R.string.weather_source_jma
     }

@@ -3,6 +3,7 @@ package com.sysadmindoc.nimbus.di
 import com.sysadmindoc.nimbus.data.api.BmkgAlertAdapter
 import com.sysadmindoc.nimbus.data.api.GeoSphereAustriaAlertAdapter
 import com.sysadmindoc.nimbus.data.api.GeoSphereAustriaNowcastAdapter
+import com.sysadmindoc.nimbus.data.api.MeteoFranceVigilanceAlertAdapter
 import com.sysadmindoc.nimbus.data.repository.AlertSourceManagerAdapter
 import com.sysadmindoc.nimbus.data.repository.AlertSourceRequest
 import com.sysadmindoc.nimbus.data.repository.AlertSourcePreference
@@ -351,6 +352,15 @@ object WeatherSourceAdapterModule {
         override suspend fun getMinutely(request: CoordinateSourceRequest) =
             nowcastAdapter.getMinutelyPrecipitation(request.latitude, request.longitude)
     }
+
+    @Provides
+    @Singleton
+    @IntoMap
+    @WeatherSourceKey(WeatherSourceProvider.METEO_FRANCE_VIGILANCE)
+    fun provideMeteoFranceVigilanceAdapter(alertAdapter: MeteoFranceVigilanceAlertAdapter): WeatherSourceAdapter =
+        alertOnlyAdapter(WeatherSourceProvider.METEO_FRANCE_VIGILANCE) { request ->
+            alertAdapter.getAlerts(request.latitude, request.longitude)
+        }
 
     private fun forecastOnlyAdapter(
         provider: WeatherSourceProvider,

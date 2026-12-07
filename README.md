@@ -137,7 +137,7 @@ The provenance file records the source commit, toolchain versions, APK hashes, c
 | **Bright Sky** | DWD-based German forecasts |
 | **OpenWeatherMap and Pirate Weather** | Optional key-based fallback sources |
 
-Regional alert routing includes NWS, MeteoAlarm, JMA, Environment Canada, Hong Kong Observatory, BMKG, and WMO SWIC. ZeusWatch can select a source from the current country or use the one you specify.
+Regional alert routing includes NWS, MeteoAlarm, JMA, Environment Canada, Hong Kong Observatory, BMKG, and WMO SWIC. ZeusWatch can select a source from the current country or use the one you specify. Météo-France Vigilance covers mainland France and Corsica by department when you pick it under Settings > Data Sources.
 
 ### Radar choices
 
@@ -243,4 +243,4 @@ Issues and focused pull requests are welcome. Please run `./gradlew localQuality
 
 ZeusWatch is licensed under [LGPL-3.0](LICENSE).
 
-Forecast and map data remain subject to their providers' terms. Major sources include Open-Meteo, MET Norway, Environment Canada, DWD through Bright Sky, RainViewer, Windy, NOAA/NWS, MeteoAlarm, JMA, and Blitzortung. The native maps draw on OpenFreeMap basemaps (OpenMapTiles schema, OpenStreetMap data), with VersaTiles as the backup. Weather icons use Meteocons by Bas Milius under the MIT License.
+Forecast and map data remain subject to their providers' terms. Major sources include Open-Meteo, MET Norway, Environment Canada, DWD through Bright Sky, RainViewer, Windy, NOAA/NWS, MeteoAlarm, JMA, Météo-France, and Blitzortung. The French department outlines come from IGN's ADMIN EXPRESS under Licence Ouverte 2.0. The native maps draw on OpenFreeMap basemaps (OpenMapTiles schema, OpenStreetMap data), with VersaTiles as the backup. Weather icons use Meteocons by Bas Milius under the MIT License.

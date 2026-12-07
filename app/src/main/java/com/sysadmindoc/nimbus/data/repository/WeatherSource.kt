@@ -108,6 +108,10 @@ enum class WeatherSourceProvider(
         displayName = "GeoSphere Austria",
         supportedTypes = setOf(WeatherDataType.ALERTS, WeatherDataType.MINUTELY),
     ),
+    METEO_FRANCE_VIGILANCE(
+        displayName = "Meteo-France Vigilance",
+        supportedTypes = setOf(WeatherDataType.ALERTS),
+    ),
     METEOALARM(
         displayName = "MeteoAlarm (EUMETNET)",
         supportedTypes = setOf(WeatherDataType.ALERTS),
