@@ -113,6 +113,12 @@ fun SettingsScreen(
     val notificationPermission = rememberNotificationPermissionState(context)
     val notificationsPermissionGranted = notificationPermission.granted
     val enableNotificationsIfPermitted = notificationPermission.enableIfPermitted
+    // Every toggle that posts notifications asks for POST_NOTIFICATIONS before
+    // it turns on (health alerts once scheduled a worker whose notifications
+    // could never show). Turning one off never needs the permission.
+    val notificationGated: ((Boolean) -> Unit) -> (Boolean) -> Unit = { setter ->
+        { enabled -> if (enabled) enableNotificationsIfPermitted { setter(true) } else setter(false) }
+    }
 
     val availableIconPacks by viewModel.availableIconPacks.collectAsStateWithLifecycle()
     val providerHealth by viewModel.providerHealth.collectAsStateWithLifecycle(initialValue = ProviderHealthSnapshot())
@@ -149,23 +155,7 @@ fun SettingsScreen(
         if (uri != null) viewModel.exportDeliveryDiagnostics(uri)
     }
     val crashLog by viewModel.crashLog.collectAsStateWithLifecycle()
-    val saveCrashLogLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/plain")
-    ) { uri ->
-        if (uri != null) viewModel.saveCrashLog(uri)
-    }
-    LaunchedEffect(Unit) { viewModel.refreshCrashLog() }
-    LaunchedEffect(viewModel) {
-        viewModel.crashLogEvents.collect { event ->
-            // Android 13 and up confirms a copy itself; a second toast on top
-            // of the system's is noise.
-            val systemConfirms = event == CrashLogEvent.COPIED &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-            if (!systemConfirms) {
-                Toast.makeText(context, event.messageRes, Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
+    val saveCrashLog = rememberCrashLogSaver(viewModel)
     SettingsContent(
         settings = settings,
         onBack = onBack,
@@ -191,13 +181,7 @@ fun SettingsScreen(
             onTimeFormat = viewModel::setTimeFormat,
             onVisibilityUnit = viewModel::setVisibilityUnit,
             onParticlesEnabled = viewModel::setParticlesEnabled,
-            onAlertNotificationsEnabled = { enabled ->
-                if (enabled) {
-                    enableNotificationsIfPermitted { viewModel.setAlertNotificationsEnabled(true) }
-                } else {
-                    viewModel.setAlertNotificationsEnabled(false)
-                }
-            },
+            onAlertNotificationsEnabled = notificationGated(viewModel::setAlertNotificationsEnabled),
             onAlertMinSeverity = viewModel::setAlertMinSeverity,
             onAlertCheckAllLocations = viewModel::setAlertCheckAllLocations,
             onAlertSourcePref = viewModel::setAlertSourcePref,
@@ -210,40 +194,13 @@ fun SettingsScreen(
             onCardEnabled = viewModel::setCardEnabled,
             onMoveCard = viewModel::moveCard,
             onResetCardPreferences = viewModel::resetCardPreferences,
-            onPersistentWeatherNotif = { enabled ->
-                if (enabled) {
-                    enableNotificationsIfPermitted { viewModel.setPersistentWeatherNotif(true) }
-                } else {
-                    viewModel.setPersistentWeatherNotif(false)
-                }
-            },
+            onPersistentWeatherNotif = notificationGated(viewModel::setPersistentWeatherNotif),
             onStatusBarTemperature = viewModel::setStatusBarTemperature,
-            onNowcastingAlerts = { enabled ->
-                if (enabled) {
-                    enableNotificationsIfPermitted { viewModel.setNowcastingAlerts(true) }
-                } else {
-                    viewModel.setNowcastingAlerts(false)
-                }
-            },
-            onDailyBriefingEnabled = { enabled ->
-                if (enabled) {
-                    enableNotificationsIfPermitted { viewModel.setDailyBriefingEnabled(true) }
-                } else {
-                    viewModel.setDailyBriefingEnabled(false)
-                }
-            },
+            onNowcastingAlerts = notificationGated(viewModel::setNowcastingAlerts),
+            onDailyBriefingEnabled = notificationGated(viewModel::setDailyBriefingEnabled),
             onDailyBriefingMinutes = viewModel::setDailyBriefingMinutes,
             onDrivingAlerts = viewModel::setDrivingAlerts,
-            onHealthAlertsEnabled = { enabled ->
-                // Same permission gate as alert/nowcast/briefing toggles —
-                // enabling health alerts without POST_NOTIFICATIONS scheduled a
-                // worker whose notifications could never be shown.
-                if (enabled) {
-                    enableNotificationsIfPermitted { viewModel.setHealthAlertsEnabled(true) }
-                } else {
-                    viewModel.setHealthAlertsEnabled(false)
-                }
-            },
+            onHealthAlertsEnabled = notificationGated(viewModel::setHealthAlertsEnabled),
             onShowBeaufortColors = viewModel::setShowBeaufortColors,
             onShowYesterdayComparison = viewModel::setShowYesterdayComparison,
             onShowForecastAccuracy = viewModel::setShowForecastAccuracy,
@@ -279,7 +236,7 @@ fun SettingsScreen(
                 exportDeliveryDiagnosticsLauncher.launch("zeuswatch-delivery-health.txt")
             },
             onRunDeliveryNow = viewModel::runDeliveryNow,
-            onSaveCrashLog = { saveCrashLogLauncher.launch("zeuswatch-crash-log.txt") },
+            onSaveCrashLog = saveCrashLog,
             onCopyCrashLog = viewModel::copyCrashLog,
             onDeleteCrashLog = viewModel::deleteCrashLog,
             onActivityThresholds = viewModel::setActivityThresholds,
@@ -288,6 +245,34 @@ fun SettingsScreen(
             onClearTransferStatus = viewModel::clearTransferStatus,
         ),
     )
+}
+
+/**
+ * Wires the crash log for the About section: refreshes the saved-crash count
+ * when the screen appears, shows each crash log event as a toast, and returns
+ * the Save action (a SAF "create document" picker).
+ */
+@Composable
+private fun rememberCrashLogSaver(viewModel: SettingsViewModel): () -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) viewModel.saveCrashLog(uri)
+    }
+    LaunchedEffect(Unit) { viewModel.refreshCrashLog() }
+    LaunchedEffect(viewModel) {
+        viewModel.crashLogEvents.collect { event ->
+            // Android 13 and up confirms a copy itself; a second toast on top
+            // of the system's is noise.
+            val systemConfirms = event == CrashLogEvent.COPIED &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            if (!systemConfirms) {
+                Toast.makeText(context, event.messageRes, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    return remember(launcher) { { launcher.launch("zeuswatch-crash-log.txt") } }
 }
 
 internal class NotificationPermissionState(
